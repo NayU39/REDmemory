@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { handleAiGenerateRequest } from '../../server/aiWhiteboard';
+import { handleAiGenerateRequest } from '../../server/aiWhiteboard.js';
 
 function pickEnv() {
   const env: Record<string, string> = {};

@@ -4,7 +4,7 @@ import type {
   WhiteboardGenerateRequest,
   WhiteboardResponse,
   WhiteboardSource,
-} from '../types/whiteboard';
+} from '../types/whiteboard.js';
 
 function asString(value: unknown, fallback = '') {
   return typeof value === 'string' ? value : fallback;

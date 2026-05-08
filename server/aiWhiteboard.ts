@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createMockWhiteboardResponse, normalizeWhiteboardResponse } from '../src/lib/whiteboardContract';
-import type { WhiteboardGenerateRequest, WhiteboardResponse } from '../src/types/whiteboard';
+import { createMockWhiteboardResponse, normalizeWhiteboardResponse } from '../src/lib/whiteboardContract.js';
+import type { WhiteboardGenerateRequest, WhiteboardResponse } from '../src/types/whiteboard.js';
 
 type EnvMap = Record<string, string>;
 
@@ -42,33 +42,20 @@ function cleanJsonText(content: string) {
 function createPrompt(payload: WhiteboardGenerateRequest) {
   const modeDescription =
     payload.mode === 'ask'
-      ? `如果 mode="ask"：
-返回 type、mainAnswer、tags、sources、cards。
-只允许返回 ask 结构，不要返回 itinerary 或 checklist。`
+      ? 'If mode="ask", return only the ask structure with: type, mainAnswer, tags, sources, cards. Do not return itinerary or checklist.'
       : payload.mode === 'create_checklist'
-        ? `如果 mode="create_checklist"：
-返回 type、mainAnswer、tags、sources、checklist。
-只允许返回 create_checklist 结构，不要返回 itinerary 或 cards。
-checklist 必须包含 title、summary、tags、sections。
-sections 每组必须包含 title 和 items。`
-        : `如果 mode="create_itinerary"：
-返回 type、mainAnswer、tags、sources、cards、itinerary。
-只允许返回 create_itinerary 结构，不要返回 checklist。
-cards 至少返回 2 张，优先输出 route、insight、warning。
-itinerary 必须包含 title、days。
-days 每天必须包含 day、title、theme、route、description、warnings、sourceIds、missingInfo。`;
+        ? 'If mode="create_checklist", return only the create_checklist structure with: type, mainAnswer, tags, sources, checklist. Do not return itinerary or cards. checklist must include title, summary, tags, sections. Each section must include title and items.'
+        : 'If mode="create_itinerary", return only the create_itinerary structure with: type, mainAnswer, tags, sources, cards, itinerary. Do not return checklist. Return at least 2 cards, preferably route, insight, or warning. itinerary must include title and days. Each day must include day, title, theme, route, description, warnings, sourceIds, missingInfo.';
 
-  return `你是小红书收藏夹 AI 助手。
-你只能基于用户提供的收藏笔记 notes 回答问题。
-不要泛泛给东京旅游建议。
-不要编造不存在的店铺、路线或笔记。
-如果收藏内容不足，请明确说明缺少哪些信息。
-每个结论尽量引用具体 noteId 或评论。
-输出必须是严格 JSON，不要 Markdown，不要输出 JSON 之外的解释。
-
+  return `You are an AI assistant for a Xiaohongshu-style saved-notes workspace.
+You must answer using only the notes and boardContext provided by the user.
+Do not invent stores, routes, restaurants, or source material that do not exist in the input.
+If the available notes are insufficient, explicitly say what information is missing in the appropriate fields.
+Output must be strict JSON only. Do not output Markdown. Do not output any explanation outside JSON.
+Every response must match the requested mode exactly.
 ${modeDescription}
-
-回答时优先使用 boardContext 中的意图和风格偏好。`;
+Prefer boardContext intent and stylePreference when shaping the answer.
+When possible, link conclusions to note ids or source ids that exist in the input.`;
 }
 
 async function callDeepSeek(payload: WhiteboardGenerateRequest, env: EnvMap): Promise<WhiteboardResponse> {
@@ -187,7 +174,8 @@ export async function handleAiGenerateRequest(
 
       const aiResponse = await callDeepSeek(payload, env);
       sendJson(response, 200, aiResponse);
-    } catch {
+    } catch (error) {
+      console.error('[aiWhiteboard] Falling back to mock response:', error);
       sendJson(response, 200, markAsMock(createMockWhiteboardResponse(payload)));
     }
   } catch {
