@@ -1,4 +1,4 @@
-export type WhiteboardMode = 'ask' | 'create_itinerary';
+export type WhiteboardMode = 'ask' | 'create_itinerary' | 'create_checklist';
 export type WhiteboardRuntimeMode = 'ai' | 'mock';
 
 export interface WhiteboardBoardContext {
@@ -69,6 +69,18 @@ export interface WhiteboardMainAnswer {
   summary: string;
 }
 
+export interface WhiteboardChecklistSection {
+  title: string;
+  items: string[];
+}
+
+export interface WhiteboardChecklist {
+  title: string;
+  summary: string;
+  tags: string[];
+  sections: WhiteboardChecklistSection[];
+}
+
 export interface WhiteboardAskResponse {
   type: 'ask';
   mainAnswer: WhiteboardMainAnswer;
@@ -98,10 +110,22 @@ export interface WhiteboardCreateItineraryResponse {
   mainAnswer: WhiteboardMainAnswer;
   tags: string[];
   sources: WhiteboardSource[];
+  cards: WhiteboardCard[];
   itinerary: WhiteboardItinerary;
 }
 
-export type WhiteboardResponse = WhiteboardAskResponse | WhiteboardCreateItineraryResponse;
+export interface WhiteboardCreateChecklistResponse {
+  type: 'create_checklist';
+  mainAnswer: WhiteboardMainAnswer;
+  tags: string[];
+  sources: WhiteboardSource[];
+  checklist: WhiteboardChecklist;
+}
+
+export type WhiteboardResponse =
+  | WhiteboardAskResponse
+  | WhiteboardCreateItineraryResponse
+  | WhiteboardCreateChecklistResponse;
 
 export interface WhiteboardMessage {
   id: string;

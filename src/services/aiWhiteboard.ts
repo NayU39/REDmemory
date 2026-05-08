@@ -1,19 +1,28 @@
+import { createMockWhiteboardResponse, normalizeWhiteboardResponse } from '../lib/whiteboardContract';
 import type { WhiteboardGenerateRequest, WhiteboardResponse } from '../types/whiteboard';
 
 export async function generateWhiteboardResponse(
   payload: WhiteboardGenerateRequest,
 ): Promise<WhiteboardResponse> {
-  const response = await fetch('/api/ai/generate', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(payload),
-  });
+  try {
+    if (payload.runtimeMode === 'mock') {
+      return createMockWhiteboardResponse(payload);
+    }
 
-  if (!response.ok) {
-    throw new Error(`AI request failed with ${response.status}`);
+    const response = await fetch('/api/ai/generate', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      return createMockWhiteboardResponse({ ...payload, runtimeMode: 'mock' });
+    }
+
+    return normalizeWhiteboardResponse(payload, await response.json());
+  } catch {
+    return createMockWhiteboardResponse({ ...payload, runtimeMode: 'mock' });
   }
-
-  return (await response.json()) as WhiteboardResponse;
 }

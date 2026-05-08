@@ -14,6 +14,7 @@ import {
 interface ProfilePageProps {
   onOpenCollections: () => void;
   onOpenAlbumDetail: () => void;
+  onOpenAsk: () => void;
 }
 
 type FavoriteTab = 'notes' | 'albums' | 'comments';
@@ -121,6 +122,7 @@ function ProfileAlbums({ onOpenAlbumDetail }: Pick<ProfilePageProps, 'onOpenAlbu
 export function ProfilePage({
   onOpenCollections: _onOpenCollections,
   onOpenAlbumDetail,
+  onOpenAsk,
 }: ProfilePageProps) {
   const [activeFavoriteTab, setActiveFavoriteTab] = useState<FavoriteTab>('notes');
 
@@ -235,9 +237,28 @@ export function ProfilePage({
               <Lock size={16} strokeWidth={2.2} />
               <span>赞过</span>
             </button>
-            <button type="button" className="xhs-profile-favorites__search" aria-label="搜索收藏">
-              <Search size={30} strokeWidth={2.1} />
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginLeft: 'auto' }}>
+              <button
+                type="button"
+                onClick={onOpenAsk}
+                style={{
+                  minHeight: '1.9rem',
+                  padding: '0 0.7rem',
+                  borderRadius: '9999px',
+                  border: '1px solid #dbeafe',
+                  backgroundColor: '#eff6ff',
+                  color: '#2563eb',
+                  fontSize: '0.72rem',
+                  fontWeight: 800,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                问一问
+              </button>
+              <button type="button" className="xhs-profile-favorites__search" aria-label="搜索收藏">
+                <Search size={30} strokeWidth={2.1} />
+              </button>
+            </div>
           </nav>
 
           <nav className="xhs-profile-favorites__secondary" aria-label="收藏分类">

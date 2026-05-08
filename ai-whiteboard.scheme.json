@@ -1,0 +1,308 @@
+{
+  "version": "1.0.0",
+  "owner": "workspace-ai-whiteboard",
+  "model": {
+    "provider": "deepseek",
+    "name": "deepseek-v4-flash",
+    "endpointEnv": "DEEPSEEK_BASE_URL",
+    "apiKeyEnv": "DEEPSEEK_API_KEY",
+    "responseFormat": "json_object",
+    "stream": false,
+    "thinking": "disabled"
+  },
+  "request": {
+    "type": "object",
+    "required": ["mode", "question", "boardContext", "notes"],
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": ["ask", "create_itinerary", "create_checklist"]
+      },
+      "runtimeMode": {
+        "type": "string",
+        "enum": ["ai", "mock"]
+      },
+      "question": {
+        "type": "string",
+        "minLength": 1
+      },
+      "boardContext": {
+        "type": "object",
+        "required": ["title", "source", "collectionName", "intent", "stylePreference"],
+        "properties": {
+          "title": { "type": "string" },
+          "source": { "type": "string" },
+          "collectionName": { "type": "string" },
+          "intent": { "type": "string" },
+          "stylePreference": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "notes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "title", "author", "date", "collectedAt", "collection", "source", "tags", "summary", "usefulDetails", "comments"],
+          "properties": {
+            "id": { "type": "string" },
+            "title": { "type": "string" },
+            "author": { "type": "string" },
+            "date": { "type": "string" },
+            "collectedAt": { "type": "string" },
+            "collection": { "type": "string" },
+            "source": {
+              "type": "string",
+              "enum": ["saved", "unclassified", "recommended"]
+            },
+            "tags": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "location": { "type": "string" },
+            "summary": { "type": "string" },
+            "usefulDetails": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "comments": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "image": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+  "shared": {
+    "mainAnswer": {
+      "type": "object",
+      "required": ["title", "summary"],
+      "properties": {
+        "title": { "type": "string" },
+        "summary": { "type": "string" }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["id", "type", "noteId", "title", "quote", "usedFor"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["saved_note", "unclassified_note", "comment"]
+        },
+        "noteId": { "type": "string" },
+        "title": { "type": "string" },
+        "quote": { "type": "string" },
+        "usedFor": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "card": {
+      "type": "object",
+      "required": ["id", "cardType", "title", "description", "tags", "sourceIds", "priority", "payload"],
+      "properties": {
+        "id": { "type": "string" },
+        "cardType": {
+          "type": "string",
+          "enum": ["route", "insight", "warning", "note_group"]
+        },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "sourceIds": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "priority": { "type": "number" },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "locations": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "warnings": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "noteIds": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "tips": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "checklist": {
+      "type": "object",
+      "required": ["title", "summary", "tags", "sections"],
+      "properties": {
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["title", "items"],
+            "properties": {
+              "title": { "type": "string" },
+              "items": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": {
+    "ask": {
+      "type": "object",
+      "required": ["type", "mainAnswer", "tags", "sources", "cards"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "ask"
+        },
+        "mainAnswer": { "$ref": "#/shared/mainAnswer" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "sources": {
+          "type": "array",
+          "items": { "$ref": "#/shared/source" }
+        },
+        "cards": {
+          "type": "array",
+          "items": { "$ref": "#/shared/card" }
+        }
+      },
+      "frontendRender": {
+        "showAnswerCard": true,
+        "showCards": false,
+        "showTimeline": false,
+        "showChecklist": false
+      }
+    },
+    "create_itinerary": {
+      "type": "object",
+      "required": ["type", "mainAnswer", "tags", "sources", "cards", "itinerary"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "create_itinerary"
+        },
+        "mainAnswer": { "$ref": "#/shared/mainAnswer" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "sources": {
+          "type": "array",
+          "items": { "$ref": "#/shared/source" }
+        },
+        "cards": {
+          "type": "array",
+          "items": { "$ref": "#/shared/card" }
+        },
+        "itinerary": {
+          "type": "object",
+          "required": ["title", "days"],
+          "properties": {
+            "title": { "type": "string" },
+            "days": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["day", "title", "theme", "route", "description", "warnings", "sourceIds", "missingInfo"],
+                "properties": {
+                  "day": { "type": "number" },
+                  "title": { "type": "string" },
+                  "theme": { "type": "string" },
+                  "route": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  },
+                  "description": { "type": "string" },
+                  "warnings": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  },
+                  "sourceIds": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  },
+                  "missingInfo": {
+                    "type": "array",
+                    "items": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "frontendRender": {
+        "showAnswerCard": true,
+        "showCards": true,
+        "showTimeline": true,
+        "showChecklist": false
+      }
+    },
+    "create_checklist": {
+      "type": "object",
+      "required": ["type", "mainAnswer", "tags", "sources", "checklist"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "create_checklist"
+        },
+        "mainAnswer": { "$ref": "#/shared/mainAnswer" },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "sources": {
+          "type": "array",
+          "items": { "$ref": "#/shared/source" }
+        },
+        "checklist": { "$ref": "#/shared/checklist" }
+      },
+      "frontendRender": {
+        "showAnswerCard": true,
+        "showCards": false,
+        "showTimeline": false,
+        "showChecklist": true
+      }
+    }
+  },
+  "strictRules": [
+    "mode=ask 只能返回 ask 结构，不能附带 itinerary 或 checklist。",
+    "mode=create_itinerary 只能返回 create_itinerary 结构，不能附带 checklist。",
+    "mode=create_checklist 只能返回 create_checklist 结构，不能附带 itinerary 或 cards。",
+    "服务端输出必须优先命中本文件定义的字段名，不允许依赖客户端猜测或兼容旧字段。"
+  ],
+  "migrationNotes": [
+    "历史模型返回过 type=itinerary、mainAnswer 为 string、sourceId/noteTitle、dayNumber/schedule/activity 等兼容字段。",
+    "前端当前保留了兼容归一化逻辑，但新的 prompt 和服务端校验应以本文件为唯一标准。"
+  ]
+}

@@ -1,33 +1,38 @@
-import { ChevronLeft, Heart, Share2 } from 'lucide-react';
+import { ChevronLeft, Share2 } from 'lucide-react';
 
 interface AlbumDetailPageProps {
   onBack: () => void;
+  onOpenAsk: () => void;
 }
 
 const albumCards = [
   {
     id: 'offer',
-    accent: 'block-short',
+    height: 232,
     title: '标题占位符',
-    excerpt: '内容占位符 内容占位符 内容占位符 内容占位符 内容占位符 内容占位符',
-    footerTitle: '标题占位符',
-    author: '用户占位符',
-    likes: '378',
-    avatar: '#d8d8d8',
+    lines: 4,
   },
   {
     id: 'prompt',
-    accent: 'block-tall',
+    height: 188,
     title: '标题占位符',
-    excerpt: '内容占位符 内容占位符 内容占位符 内容占位符 内容占位符',
-    footerTitle: '标题占位符',
-    author: '用户占位符',
-    likes: '500',
-    avatar: '#d8d8d8',
+    lines: 3,
+  },
+  {
+    id: 'draft',
+    height: 210,
+    title: '标题占位符',
+    lines: 4,
+  },
+  {
+    id: 'save',
+    height: 168,
+    title: '标题占位符',
+    lines: 3,
   },
 ] as const;
 
-export function AlbumDetailPage({ onBack }: AlbumDetailPageProps) {
+export function AlbumDetailPage({ onBack, onOpenAsk }: AlbumDetailPageProps) {
   return (
     <div className="page page--album-detail">
       <header className="album-detail-topbar">
@@ -47,9 +52,28 @@ export function AlbumDetailPage({ onBack }: AlbumDetailPageProps) {
             翻译
           </button>
         </div>
-        <button type="button" className="album-detail-summary__manage">
-          管理
-        </button>
+        <div style={{ display: 'grid', gap: '0.5rem', justifyItems: 'end' }}>
+          <button type="button" className="album-detail-summary__manage">
+            管理
+          </button>
+          <button
+            type="button"
+            onClick={onOpenAsk}
+            style={{
+              minWidth: '92px',
+              height: '42px',
+              padding: '0 0.85rem',
+              borderRadius: '9999px',
+              border: '1px solid #dbeafe',
+              backgroundColor: '#eff6ff',
+              color: '#2563eb',
+              fontSize: '0.92rem',
+              fontWeight: 700,
+            }}
+          >
+            问一问
+          </button>
+        </div>
       </section>
 
       <section className="album-detail-share">
@@ -65,24 +89,17 @@ export function AlbumDetailPage({ onBack }: AlbumDetailPageProps) {
 
       <section className="album-detail-grid" aria-label="专辑笔记列表">
         {albumCards.map((card) => (
-          <article key={card.id} className="album-detail-card">
-            <div className={`album-detail-card__hero album-detail-card__hero--${card.accent}`}>
-              <div className="album-detail-card__placeholder-art" aria-hidden="true" />
-            </div>
-
-            <div className="album-detail-card__body">
-              <h2>{card.title}</h2>
-              <p>{card.excerpt}</p>
-              <h3>{card.footerTitle}</h3>
-              <div className="album-detail-card__meta">
-                <div className="album-detail-card__author">
-                  <span className="album-detail-card__avatar" style={{ background: card.avatar }} />
-                  <span>{card.author}</span>
-                </div>
-                <div className="album-detail-card__likes">
-                  <Heart size={19} strokeWidth={2} className="album-detail-card__heart" />
-                  <span>{card.likes}</span>
-                </div>
+          <article key={card.id} className="xhs-profile-note-card">
+            <div className="xhs-profile-note-card__media" style={{ height: `${card.height}px` }} />
+            <div className="xhs-profile-note-card__body">
+              <h3>{card.title}</h3>
+              <div className="xhs-profile-note-card__text">
+                {Array.from({ length: card.lines }).map((_, index) => (
+                  <span
+                    key={`${card.id}-line-${index}`}
+                    style={{ width: `${index === card.lines - 1 ? 58 : 100}%` }}
+                  />
+                ))}
               </div>
             </div>
           </article>
